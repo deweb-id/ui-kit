@@ -265,13 +265,19 @@ function SelectTrigger({
       }}
     >
       <div
-        className={`flex w-full items-center gap-2 ${radiusClass} [border-width:var(--ui-border-width,1px)] border-solid transition-all duration-200 group-focus:border-[color:var(--color-primary)] group-focus:ring-[length:var(--ui-focus-ring-width,3px)] group-focus:ring-[color:var(--ui-focus-ring-color,var(--color-primary-dimmy))] ${sizeClasses} ${iconPadding} ${
-          disabled ? 'border-[color:var(--ui-border-input)] bg-[var(--color-muted)] opacity-70' : invalid ? 'border-[color:var(--color-danger)] bg-[var(--color-input)] group-focus:ring-[var(--color-danger)]/20' : isOpen ? 'border-[color:var(--color-primary)] ring-[length:var(--ui-focus-ring-width,3px)] ring-[color:var(--ui-focus-ring-color,var(--color-primary-dimmy))] bg-[var(--color-input)]' : 'border-[color:var(--ui-border-input)] group-hover:border-[color:var(--color-border-hover)] bg-[var(--color-input)]'
+        className={`flex w-full items-center gap-2 ${radiusClass} [border-width:var(--ui-border-width,1px)] border-solid transition-all duration-200 ${sizeClasses} ${iconPadding} ${
+          disabled
+            ? 'border-[color:var(--ui-border-input)] bg-[var(--color-muted)] opacity-70'
+            : invalid
+              ? `border-[color:var(--color-danger)] bg-[var(--color-input)] group-focus:border-[color:var(--color-danger)] group-focus:ring-[length:var(--ui-focus-ring-width,3px)] group-focus:ring-[var(--color-danger)]/20 ${isOpen ? 'ring-[length:var(--ui-focus-ring-width,3px)] ring-[var(--color-danger)]/20' : ''}`
+              : isOpen
+                ? 'border-[color:var(--color-primary)] ring-[length:var(--ui-focus-ring-width,3px)] ring-[color:var(--ui-focus-ring-color,var(--color-primary-dimmy))] bg-[var(--color-input)]'
+                : 'border-[color:var(--ui-border-input)] group-hover:border-[color:var(--color-border-hover)] group-focus:border-[color:var(--color-primary)] group-focus:ring-[length:var(--ui-focus-ring-width,3px)] group-focus:ring-[color:var(--ui-focus-ring-color,var(--color-primary-dimmy))] bg-[var(--color-input)]'
         }`}
       >
         {showAvatar && selectedOption && <SelectOptionAvatar option={selectedOption} size={20} />}
         {selectedOption?.inlineIcon && selectedOption.inlineIcon}
-        <span className={`flex-1 min-w-0 truncate text-left ${disabled ? 'text-[color:var(--color-text-color)]' : 'text-[color:var(--color-input-foreground)]'} ${!displayName ? 'opacity-70' : ''}`}>{displayName || placeholder}</span>
+        <span className={`flex-1 min-w-0 truncate text-left leading-snug py-[1px] ${disabled ? 'text-[color:var(--color-text-color)]' : 'text-[color:var(--color-input-foreground)]'} ${!displayName ? 'opacity-70' : ''}`}>{displayName || placeholder}</span>
       </div>
       {onClear && displayName && !disabled && (
         <div className={`absolute ${clearButtonPositions} top-1/2 -translate-y-1/2 z-10 flex items-center`}>
@@ -538,24 +544,31 @@ export function Select({
 
   const [isDarkScope, setIsDarkScope] = React.useState(false)
   React.useLayoutEffect(() => {
-    if (theme === 'dark') {
-      setIsDarkScope(true)
-      return
+    const syncDarkScope = () => {
+      if (theme === 'dark') {
+        setIsDarkScope(true)
+        return
+      }
+      if (theme === 'light') {
+        setIsDarkScope(false)
+        return
+      }
+      if (containerRef.current) {
+        const parentEl = containerRef.current.parentElement
+        const isDark =
+          parentEl?.closest('.deweb-dark-scope') !== null && parentEl?.closest('.deweb-dark-scope') !== undefined ||
+          parentEl?.closest('.dark') !== null && parentEl?.closest('.dark') !== undefined ||
+          (typeof document !== 'undefined' && (
+            document.documentElement.classList.contains('deweb-dark-scope') ||
+            document.documentElement.classList.contains('dark')
+          ))
+        setIsDarkScope(Boolean(isDark))
+      }
     }
-    if (theme === 'light') {
-      setIsDarkScope(false)
-      return
-    }
-    if (containerRef.current) {
-      const isDark =
-        containerRef.current.closest('.deweb-dark-scope') !== null ||
-        containerRef.current.closest('.dark') !== null ||
-        (typeof document !== 'undefined' && (
-          document.documentElement.classList.contains('deweb-dark-scope') ||
-          document.documentElement.classList.contains('dark')
-        ))
-      setIsDarkScope(Boolean(isDark))
-    }
+    syncDarkScope()
+    if (typeof window === 'undefined') return
+    window.addEventListener('theme-changed', syncDarkScope)
+    return () => window.removeEventListener('theme-changed', syncDarkScope)
   }, [isOpen, theme])
 
   const selectedValues: (string | number)[] = multiple ? (Array.isArray(value) ? value : []) : value !== undefined && value !== null ? [value as string | number] : []
@@ -758,8 +771,14 @@ export function Select({
           openPanel()
         }
       }}
-      className={`flex min-h-[36px] w-full flex-wrap items-center gap-1.5 ${radiusClass} [border-width:var(--ui-border-width,1px)] border-solid px-2 py-1.5 pr-8 text-[13px] transition-all duration-200 focus:border-[color:var(--color-primary)] focus:ring-[length:var(--ui-focus-ring-width,3px)] focus:ring-[color:var(--ui-focus-ring-color,var(--color-primary-dimmy))] ${
-        isDisabled ? 'cursor-not-allowed [border-color:var(--ui-border-input,color-mix(in_srgb,var(--color-foreground)_20%,transparent))] bg-[var(--color-secondary)] opacity-50' : invalid ? 'cursor-pointer border-[color:var(--color-danger)] bg-[var(--color-input)]' : isOpen ? 'cursor-pointer border-[color:var(--color-primary)] ring-[length:var(--ui-focus-ring-width,3px)] ring-[color:var(--ui-focus-ring-color,var(--color-primary-dimmy))] bg-[var(--color-input)]' : 'cursor-pointer [border-color:var(--ui-border-input,color-mix(in_srgb,var(--color-foreground)_20%,transparent))] bg-[var(--color-input)] focus-within:border-[color:var(--color-primary)] focus-within:ring-[length:var(--ui-focus-ring-width,3px)] focus-within:ring-[color:var(--ui-focus-ring-color,var(--color-primary-dimmy))]'
+      className={`flex min-h-[36px] w-full flex-wrap items-center gap-1.5 ${radiusClass} [border-width:var(--ui-border-width,1px)] border-solid px-2 py-1.5 pr-8 text-[13px] transition-all duration-200 ${
+        isDisabled
+          ? 'cursor-not-allowed [border-color:var(--ui-border-input,color-mix(in_srgb,var(--color-foreground)_20%,transparent))] bg-[var(--color-secondary)] opacity-50'
+          : invalid
+            ? `cursor-pointer border-[color:var(--color-danger)] bg-[var(--color-input)] focus:border-[color:var(--color-danger)] focus:ring-[length:var(--ui-focus-ring-width,3px)] focus:ring-[var(--color-danger)]/20 focus-within:border-[color:var(--color-danger)] focus-within:ring-[length:var(--ui-focus-ring-width,3px)] focus-within:ring-[var(--color-danger)]/20 ${isOpen ? 'ring-[length:var(--ui-focus-ring-width,3px)] ring-[var(--color-danger)]/20' : ''}`
+            : isOpen
+              ? 'cursor-pointer border-[color:var(--color-primary)] ring-[length:var(--ui-focus-ring-width,3px)] ring-[color:var(--ui-focus-ring-color,var(--color-primary-dimmy))] bg-[var(--color-input)]'
+              : 'cursor-pointer [border-color:var(--ui-border-input,color-mix(in_srgb,var(--color-foreground)_20%,transparent))] bg-[var(--color-input)] focus:border-[color:var(--color-primary)] focus:ring-[length:var(--ui-focus-ring-width,3px)] focus:ring-[color:var(--ui-focus-ring-color,var(--color-primary-dimmy))] focus-within:border-[color:var(--color-primary)] focus-within:ring-[length:var(--ui-focus-ring-width,3px)] focus-within:ring-[color:var(--ui-focus-ring-color,var(--color-primary-dimmy))]'
       }`}
     >
       {selectedOptions.length === 0 && <span className="px-1 text-[color:var(--color-input-foreground)] opacity-70">{placeholder}</span>}
@@ -773,7 +792,7 @@ export function Select({
               e.stopPropagation()
               handleSelect(opt)
             }}
-            className="flex h-[18px] w-[18px] flex-none items-center justify-center rounded text-[color:var(--color-input-foreground)] opacity-70 hover:bg-[var(--color-input)] hover:text-[color:var(--color-input-foreground)] focus:outline-none disabled:cursor-not-allowed"
+            className="flex h-[18px] w-[18px] flex-none items-center justify-center rounded text-current opacity-80 hover:bg-black/15 dark:hover:bg-white/15 hover:opacity-100 focus:outline-none disabled:cursor-not-allowed"
           >
             <span className="sr-only">Hapus {opt.name}</span>
             <X size={11} />
@@ -820,7 +839,7 @@ export function Select({
   )
 
   const searchBox = searchable && (
-    <div className="mb-1.5 px-1 pt-1">
+    <div className="mb-1.5 p-[calc(var(--ui-focus-ring-width,3px)+2px)] pb-1">
       <Input
         autoFocus
         icon="search"

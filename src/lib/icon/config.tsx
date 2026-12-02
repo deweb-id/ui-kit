@@ -57,6 +57,7 @@ export type IconLibraryKey =
   | 'search'
   | 'moreHorizontal'
   | 'moreVertical'
+  | 'menu'
   | 'statusSuccess'
   | 'heart'
   | 'thumbsUp'

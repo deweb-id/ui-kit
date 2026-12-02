@@ -294,7 +294,11 @@ export function SidebarMenu({
         title={entry.label}
         className={cn(
           'group relative flex items-center rounded-md font-medium transition-colors focus:outline-none focus-visible:outline-none', open ? 'gap-3 px-2.5' : 'justify-center px-0 w-9 mx-auto',
-          isNested ? 'h-[var(--sidebar-sub-menu-height,32px)] text-[length:var(--sidebar-text-sub-size,12.5px)]' : 'h-[var(--sidebar-menu-height,36px)] text-[length:var(--sidebar-text-size,13px)]',
+          !open
+            ? 'h-[var(--sidebar-menu-height,36px)] text-[length:var(--sidebar-text-size,13px)]'
+            : isNested
+              ? 'h-[var(--sidebar-sub-menu-height,32px)] text-[length:var(--sidebar-text-sub-size,12.5px)]'
+              : 'h-[var(--sidebar-menu-height,36px)] text-[length:var(--sidebar-text-size,13px)]',
           isActive
                 ? isNested 
                     ? 'bg-[color:color-mix(in_srgb,var(--color-sidebar-foreground)_10%,transparent)] text-[color:var(--color-sidebar-foreground)]' 

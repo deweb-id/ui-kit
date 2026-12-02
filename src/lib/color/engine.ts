@@ -876,7 +876,7 @@ export function applyColorPalette() {
     dynamicStyles += `.text-gradient-${gKey} { background-image: var(--color-gradient-${gKey}); -webkit-background-clip: text; background-clip: text; color: transparent; }\n`
   }
 
-  dynamicStyles = `:root:root {\n${rootVars.join('\n')}\n}\n\n` + dynamicStyles
+  dynamicStyles = `:root {\n${rootVars.join('\n')}\n}\n\n` + dynamicStyles
 
   // 4. Inject dynamic CSS rules ke <style> tag
   let styleTag = document.getElementById('deweb-color-rules') as HTMLStyleElement | null

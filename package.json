@@ -1,5 +1,5 @@
 {
-  "name": "@deweb.id/ui-kit",
+  "name": "@deweb/ui-kit",
   "version": "0.1.0",
   "type": "module",
   "main": "./src/index.ts",

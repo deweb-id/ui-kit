@@ -29,33 +29,31 @@ export const SidebarSearch = React.forwardRef<HTMLInputElement, SidebarSearchPro
     }
 
     return (
-      <div className={cn("p-3 mb-2", className)}>
-        <div className="relative w-full">
-          <Input 
-            ref={ref}
-            placeholder="Search..." 
-            inputSize="sm" 
-            className={cn(
-              "w-full !bg-[color:color-mix(in_srgb,var(--color-sidebar-foreground)_5%,transparent)] !border-[color:color-mix(in_srgb,var(--color-sidebar-foreground)_15%,transparent)]",
-              "focus-within:!bg-[color:color-mix(in_srgb,var(--color-sidebar-foreground)_10%,transparent)] focus-within:!border-[color:color-mix(in_srgb,var(--color-sidebar-foreground)_25%,transparent)]",
-              "focus-within:!ring-[3px] focus-within:!ring-[color:color-mix(in_srgb,var(--color-sidebar-foreground)_10%,transparent)] focus-within:!ring-offset-transparent"
-            )}
-            inputClassName="!pr-9 !text-[color:var(--color-sidebar-foreground)] placeholder:!text-[color:var(--color-sidebar-foreground)] placeholder:opacity-50"
-            {...props}
-          />
-          <div className="absolute right-1 top-1/2 flex -translate-y-1/2 items-center">
+      <div className={cn("px-2.5 pt-2.5 pb-1", className)}>
+        <Input 
+          ref={ref}
+          placeholder="Search..." 
+          inputSize="sm" 
+          className={cn(
+            "w-full !bg-[color:color-mix(in_srgb,var(--color-sidebar-foreground)_5%,transparent)] !border-[color:color-mix(in_srgb,var(--color-sidebar-foreground)_15%,transparent)]",
+            "focus-within:!bg-[color:color-mix(in_srgb,var(--color-sidebar-foreground)_10%,transparent)] focus-within:!border-[color:color-mix(in_srgb,var(--color-sidebar-foreground)_25%,transparent)]",
+            "focus-within:!ring-[3px] focus-within:!ring-[color:color-mix(in_srgb,var(--color-sidebar-foreground)_10%,transparent)] focus-within:!ring-offset-transparent"
+          )}
+          inputClassName="!text-[color:var(--color-sidebar-foreground)] placeholder:!text-[color:var(--color-sidebar-foreground)] placeholder:opacity-50"
+          buttonInsideRight={
             <Button
               type="button"
               variant="ghost"
-              size="xs"
+              size="icon-xs"
               onClick={onSearchClick}
-              className="px-1.5 text-[color:var(--color-sidebar-foreground)] opacity-70 hover:opacity-100 hover:bg-[color:color-mix(in_srgb,var(--color-sidebar-foreground)_10%,transparent)]"
+              aria-label="Search"
+              className="text-[color:var(--color-sidebar-foreground)] opacity-70 hover:opacity-100 hover:bg-[color:color-mix(in_srgb,var(--color-sidebar-foreground)_12%,transparent)]"
             >
-              <span className="sr-only">Search</span>
               <Icon name="search" size={14} />
             </Button>
-          </div>
-        </div>
+          }
+          {...props}
+        />
       </div>
     )
   }

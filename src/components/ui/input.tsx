@@ -266,6 +266,9 @@ export const Input = React.forwardRef<HTMLInputElement, InputProps>(
         }
       }
 
+      // InsideButton tidak memakai efek focus ring agar tetap bersih di dalam Input
+      newClassName = `${newClassName} focus:!shadow-none focus:![box-shadow:none]`.trim()
+
       if (newSize !== btnProps.size || newClassName !== btnProps.className) {
         return React.cloneElement(btn as React.ReactElement, { 
           size: newSize, 
@@ -463,8 +466,8 @@ export const Input = React.forwardRef<HTMLInputElement, InputProps>(
           </div>
         )}
 
-        {/* Loading Spinner */}
-        {isLoading && (
+        {/* Loading Spinner (disembunyikan jika ada buttonInsideRight agar tidak double loading) */}
+        {isLoading && !renderedInsideButtonRight && (
           <div className={cn(
             "flex-none flex items-center justify-center",
             renderedInsideButtonRight ? "pr-1.5 pl-1" : "pr-3 pl-1"
@@ -521,7 +524,7 @@ export const Input = React.forwardRef<HTMLInputElement, InputProps>(
 
         {/* Right Inside Button (paling kanan) */}
         {renderedInsideButtonRight && (
-          <div className={cn("flex-none pl-1 flex items-center justify-center", finalSize === 'lg' ? "pr-1.5" : "pr-1")}>
+          <div className={cn("flex-none pl-1 flex items-center justify-center", finalSize === 'lg' ? "pr-[5px]" : "pr-1")}>
             {renderedInsideButtonRight}
           </div>
         )}

@@ -28,7 +28,7 @@ export interface AlertProps {
 }
 
 const STYLES = {
-  default: { bg: 'bg-[var(--color-muted)]/50', border: 'border-[color:var(--color-border)]', iconKey: 'info', iconColor: 'text-[color:var(--color-muted-foreground)]', title: 'text-[color:var(--color-foreground)]', body: 'text-[color:var(--color-muted-foreground)]' },
+  default: { bg: 'bg-[var(--color-muted)]/20', border: 'border-[color:var(--color-border)]', iconKey: 'info', iconColor: 'text-[color:var(--color-muted-foreground)]', title: 'text-[color:var(--color-foreground)]', body: 'text-[color:var(--color-muted-foreground)]' },
   primary: { bg: 'bg-[var(--color-primary-dimmy)]', border: 'border-[color:var(--color-primary-text)]/20', iconKey: 'info', iconColor: 'text-[color:var(--color-primary-text)]', title: 'text-[color:var(--color-primary-text)]', body: 'text-[color:var(--color-primary-text)]' },
   secondary: { bg: 'bg-[var(--color-secondary-dimmy)]', border: 'border-[color:var(--color-secondary-text)]/20', iconKey: 'info', iconColor: 'text-[color:var(--color-secondary-text)]', title: 'text-[color:var(--color-secondary-text)]', body: 'text-[color:var(--color-secondary-text)]' },
   accent: { bg: 'bg-[var(--color-accent-dimmy)]', border: 'border-[color:var(--color-accent-text)]/20', iconKey: 'info', iconColor: 'text-[color:var(--color-accent-text)]', title: 'text-[color:var(--color-accent-text)]', body: 'text-[color:var(--color-accent-text)]' },
