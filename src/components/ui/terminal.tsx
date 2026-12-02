@@ -2,6 +2,7 @@ import * as React from 'react'
 import { cn } from '../../lib/utils'
 import { ButtonIcon } from './button-icon'
 import { Badge } from './badge'
+import { Indicator } from './indicator'
 import { Icon } from '../../lib/icon'
 
 export interface TerminalLine {
@@ -229,12 +230,31 @@ export const Terminal = React.forwardRef<HTMLDivElement, TerminalProps>(
     const renderStatusBadge = () => {
       if (!status) return null
 
+      if (status === 'live') {
+        const label = statusText || 'Live'
+        return (
+          <span className="inline-flex items-center gap-1.5 px-2 py-0.5 rounded-full text-[11px] font-medium text-emerald-400 bg-emerald-500/10 border border-emerald-500/20">
+            <span className="relative inline-flex items-center justify-center">
+              <Indicator
+                dot
+                size="xs"
+                color="success"
+                cutout={false}
+                className="static"
+                badgeClassName="static translate-x-0 translate-y-0 animate-pulse"
+              />
+            </span>
+            <span>{label}</span>
+          </span>
+        )
+      }
+
       let badgeVariant: 'success' | 'warning' | 'secondary' | 'danger' = 'secondary'
       let label = statusText || status
 
-      if (status === 'connected' || status === 'live') {
+      if (status === 'connected') {
         badgeVariant = 'success'
-        label = statusText || (status === 'live' ? 'Live Stream' : 'Connected')
+        label = statusText || 'Connected'
       } else if (status === 'connecting') {
         badgeVariant = 'warning'
         label = statusText || 'Connecting...'
@@ -275,21 +295,15 @@ export const Terminal = React.forwardRef<HTMLDivElement, TerminalProps>(
       <div
         ref={ref}
         className={cn(
-          'w-full flex flex-col rounded-xl overflow-hidden font-mono text-[12.5px] border border-[color:var(--color-border)] bg-[#0d1117] text-zinc-200 shadow-md',
+          'w-full flex flex-col rounded-[var(--ui-card-radius,var(--ui-radius-md,8px))] overflow-hidden font-mono text-[12.5px] border border-[color:var(--color-border)] bg-[#0d1117] text-zinc-200 shadow-md',
           className
         )}
       >
         {/* Header Window (Jika variant="window") */}
         {variant === 'window' && (
           <div className="flex items-center justify-between px-4 py-2.5 bg-[#161b22] border-b border-zinc-800 select-none">
-            <div className="flex items-center gap-2.5">
-              {/* 3 Dots Mac/Linux Style */}
-              <div className="flex items-center gap-1.5">
-                <span className="h-3 w-3 rounded-full bg-[#ff5f56] inline-block border border-[#e0443e]" />
-                <span className="h-3 w-3 rounded-full bg-[#ffbd2e] inline-block border border-[#dea123]" />
-                <span className="h-3 w-3 rounded-full bg-[#27c93f] inline-block border border-[#1aab29]" />
-              </div>
-              <span className="text-[12px] font-medium text-zinc-300 ml-1.5 truncate max-w-[200px] sm:max-w-md">
+            <div className="flex items-center gap-2">
+              <span className="text-[12px] font-medium text-zinc-300 truncate max-w-[200px] sm:max-w-md">
                 {title}
               </span>
             </div>
