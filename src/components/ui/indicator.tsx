@@ -156,10 +156,11 @@ export function Indicator({
   }
 
   const isSingleChar = (typeof content === 'string' || typeof content === 'number') && String(content).length === 1
-  const badgeShapeClass = icon 
-    ? (isSmall ? 'w-[10px]' : 'w-[12px]') 
+  const badgeShapeClass = icon
+    ? badgeCfg.singleCharWidthClass
     : (isSingleChar ? badgeCfg.singleCharWidthClass : (badgeCfg.height >= 18 ? 'px-2' : 'px-1.5'))
   const badgeTextClass = typeof content === 'string' && content.length > 2 ? badgeCfg.multiTextClass : ''
+  const iconPixelSize = size === 'xl' ? 12 : size === 'lg' ? 11 : 10
 
   return (
     <div className={cn("relative inline-flex", className)}>
@@ -190,7 +191,7 @@ export function Indicator({
             badgeClassName
           )}
         >
-          {icon ? <Icon name={icon} size={isSmall ? 7 : 8} strokeWidth={2.5} /> : content}
+          {icon ? <Icon name={icon} size={iconPixelSize} strokeWidth={2.25} /> : content}
         </span>
       )}
     </div>
