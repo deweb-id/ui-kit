@@ -2,6 +2,7 @@
 import * as React from 'react'
 import { Dropdown, DropdownTrigger, DropdownContent, DropdownItem, getDynamicDropdownOffset } from '../ui/dropdown'
 import { Icon } from '../../lib/icon/engine'
+import { Input } from '../ui/input'
 import { cn } from '../../lib/utils'
 
 import { LANGUAGES, CURRENCIES, type LocalizeItem } from '../../lib/localize/data'
@@ -124,16 +125,14 @@ export function LocalizeDropdown({
 
       <DropdownContent className="w-[220px] !p-0 z-[200] overflow-hidden rounded-md border border-[color:var(--color-border)]">
         <div className="sticky top-0 z-10 bg-[var(--color-card)] p-2 border-b border-[color:var(--color-border)]">
-          <div className="relative flex items-center">
-            <Icon name="search" className="absolute left-2 h-3.5 w-3.5 text-[color:var(--color-foreground)] opacity-50" />
-            <input
-              value={search}
-              onChange={e => setSearch(e.target.value)}
-              placeholder="Search..."
-              className="h-7 w-full rounded-sm border border-[color:var(--color-border)] bg-[var(--color-input)] pl-7 pr-2 text-xs focus:outline-none focus:ring-1 focus:ring-[color:var(--color-primary)] text-[color:var(--color-foreground)]"
-              onKeyDown={e => e.stopPropagation()}
-            />
-          </div>
+          <Input
+            size="sm"
+            icon="search"
+            value={search}
+            onChange={(e) => setSearch(e.target.value)}
+            placeholder="Search..."
+            onKeyDown={(e) => e.stopPropagation()}
+          />
         </div>
 
         <div className="max-h-[250px] overflow-y-auto p-1 flex flex-col gap-1">
