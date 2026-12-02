@@ -21,10 +21,38 @@ export interface ButtonProps
   shadow?: DewebShadow
   asChild?: boolean
   isLoading?: boolean
+  /** State tombol terpadu: 'idle' | 'loading' | 'success' | 'error' */
+  status?: 'idle' | 'loading' | 'success' | 'error'
   /** Teks pengganti saat loading (misal: "Menyimpan..."). Jika tidak diisi, teks/children default tetap tampil */
   loadingText?: React.ReactNode
   /** Icon kustom saat loading (default: spinner Lucide 'loader2') */
   loadingIcon?: React.ReactNode
+  /** Warna tombol saat loading (opsional, default mengikuti prop color) */
+  loadingColor?: DewebColor | 'muted'
+  /** Teks pengganti saat status="success" */
+  successText?: React.ReactNode
+  /** Icon kustom saat status="success" (default: 'check') */
+  successIcon?: boolean | IconComponent | string | React.ReactNode
+  /** Warna tombol saat status="success" (default: 'success') */
+  successColor?: DewebColor | 'muted'
+  /** Teks pengganti saat status="error" */
+  errorText?: React.ReactNode
+  /** Icon kustom saat status="error" (default: 'alertCircle') */
+  errorIcon?: boolean | IconComponent | string | React.ReactNode
+  /** Warna tombol saat status="error" (default: 'danger') */
+  errorColor?: DewebColor | 'muted'
+  /** Teks/konten alternatif saat tombol di-hover pada state idle */
+  hoverText?: React.ReactNode
+  /** Icon alternatif saat tombol di-hover pada state idle */
+  hoverIcon?: boolean | IconComponent | string | React.ReactNode
+  /** Durasi auto-reset state success/error kembali ke idle dalam ms (default: 3000, 0 = nonaktif) */
+  statusResetMs?: number
+  /** Reset state success/error ke idle saat tombol di-hover (default: true) */
+  resetStatusOnHover?: boolean
+  /** Mode lebar saat state berubah: 'auto' (mengikuti konten) atau 'fixed' (terkunci sesuai lebar idle) */
+  widthMode?: 'auto' | 'fixed'
+  /** Callback saat state success/error di-reset kembali ke idle */
+  onStatusReset?: () => void
   /** Icon di sebelah kiri teks (nama icon string seperti 'plus', 'pencil', atau node Icon) */
   icon?: boolean | IconComponent | string | React.ReactNode
   /** Icon di sebelah kanan teks */
@@ -159,12 +187,70 @@ export const buttonVariants = ({ color, hoverColor, variant, size, radius, shado
 }
 
 export const Button = React.forwardRef<HTMLButtonElement, ButtonProps>(
-  ({ className, color, hoverColor, variant, size, radius, shadow, style, asChild = false, isLoading = false, loadingText, loadingIcon, icon, iconRight, isStuck, children, disabled, onClick, ...props }, ref) => {
+  ({ className, color, hoverColor, variant, size, radius, shadow, style, asChild = false, isLoading = false, status = 'idle', loadingText, loadingIcon, loadingColor, successText, successIcon, successColor = 'success', errorText, errorIcon, errorColor = 'danger', hoverText, hoverIcon, statusResetMs = 3000, resetStatusOnHover = true, widthMode = 'auto', onStatusReset, icon, iconRight, isStuck, children, disabled, onClick, onMouseEnter, onMouseLeave, ...props }, ref) => {
     
     const { ripples, onRippleClick } = useRipple()
+    const [isHovered, setIsHovered] = React.useState(false)
+    const innerRef = React.useRef<HTMLButtonElement>(null)
+    const [lockedWidth, setLockedWidth] = React.useState<number | undefined>(undefined)
+
+    const setRefs = React.useCallback((node: HTMLButtonElement | null) => {
+      innerRef.current = node
+      if (typeof ref === 'function') ref(node)
+      else if (ref) (ref as React.MutableRefObject<HTMLButtonElement | null>).current = node
+    }, [ref])
+
+    const effectiveStatus = isLoading ? 'loading' : status
+
+    // Kunci lebar tombol saat idle agar tidak berubah saat pindah state loading/success/error/hover
+    React.useLayoutEffect(() => {
+      if (effectiveStatus === 'idle' && !isHovered && innerRef.current) {
+        const w = innerRef.current.getBoundingClientRect().width
+        if (w > 0) setLockedWidth(Math.ceil(w))
+      }
+    }, [effectiveStatus, isHovered, children, size])
+
+    const onStatusResetRef = React.useRef(onStatusReset)
+    onStatusResetRef.current = onStatusReset
+
+    // Auto-reset state success/error kembali ke idle setelah statusResetMs
+    React.useEffect(() => {
+      if ((effectiveStatus === 'success' || effectiveStatus === 'error') && statusResetMs > 0) {
+        const timer = setTimeout(() => onStatusResetRef.current?.(), statusResetMs)
+        return () => clearTimeout(timer)
+      }
+    }, [effectiveStatus, statusResetMs])
+    const isBusy = effectiveStatus === 'loading'
+    const resolvedColor =
+      effectiveStatus === 'loading' && loadingColor
+        ? loadingColor
+        : effectiveStatus === 'success'
+          ? successColor
+          : effectiveStatus === 'error'
+            ? errorColor
+            : color
+    const showHoverOverride = effectiveStatus === 'idle' && isHovered && (hoverText !== undefined || hoverIcon !== undefined)
+    const resolvedIcon =
+      effectiveStatus === 'success'
+        ? (successIcon !== undefined ? successIcon : 'check')
+        : effectiveStatus === 'error'
+          ? (errorIcon !== undefined ? errorIcon : 'alertCircle')
+          : showHoverOverride && hoverIcon !== undefined
+            ? hoverIcon
+            : icon
+    const resolvedChildren =
+      effectiveStatus === 'loading' && loadingText !== undefined
+        ? loadingText
+        : effectiveStatus === 'success' && successText !== undefined
+          ? successText
+          : effectiveStatus === 'error' && errorText !== undefined
+            ? errorText
+            : showHoverOverride && hoverText !== undefined
+              ? hoverText
+              : children
 
     const handleClick = (e: React.MouseEvent<HTMLButtonElement>) => {
-      if (isLoading) {
+      if (isBusy) {
         e.preventDefault()
         e.stopPropagation()
         return
@@ -175,18 +261,20 @@ export const Button = React.forwardRef<HTMLButtonElement, ButtonProps>(
       }
     }
 
-    const stateClass = isLoading
+    const stateClass = isBusy
       ? 'disabled:opacity-90 disabled:pointer-events-auto cursor-wait select-none'
       : ''
     const finalClassName = cn(
       'relative',
-      buttonVariants({ color, hoverColor, variant, size, radius, shadow, className, isStuck }),
+      buttonVariants({ color: resolvedColor, hoverColor, variant, size, radius, shadow, className, isStuck }),
       stateClass
     )
     const fontDef = fontStyle('button')
+    const hasDynamicState = status !== 'idle' || isLoading || hoverText !== undefined || hoverIcon !== undefined
     const finalStyle = {
       fontFamily: fontDef.fontFamily,
       fontWeight: fontDef.fontWeight,
+      ...(widthMode === 'fixed' && hasDynamicState && lockedWidth ? { width: lockedWidth + 'px', minWidth: lockedWidth + 'px' } : {}),
       ...style,
     }
 
@@ -274,21 +362,81 @@ export const Button = React.forwardRef<HTMLButtonElement, ButtonProps>(
       <button
         className={finalClassName}
         style={finalStyle}
-        ref={ref}
-        disabled={disabled || isLoading}
-        aria-busy={isLoading ? 'true' : undefined}
-        aria-disabled={disabled || isLoading ? 'true' : undefined}
+        ref={setRefs}
+        disabled={disabled || isBusy}
+        aria-busy={isBusy ? 'true' : undefined}
+        aria-disabled={disabled || isBusy ? 'true' : undefined}
         aria-label={props['aria-label'] || props.title || fallbackAriaLabel}
         onClick={handleClick}
+        onMouseEnter={(e) => {
+          setIsHovered(true)
+          if (resetStatusOnHover && (effectiveStatus === 'success' || effectiveStatus === 'error') && onStatusReset) {
+            onStatusReset()
+          }
+          onMouseEnter?.(e)
+        }}
+        onMouseLeave={(e) => {
+          setIsHovered(false)
+          onMouseLeave?.(e)
+        }}
         {...props}
       >
-        {isLoading ? (
-          loadingIcon || <Icon name="loader2" size={finalIconSize} className="shrink-0 animate-spin" />
-        ) : (
-          renderIcon(icon)
+        <span
+          key={`${effectiveStatus}-${showHoverOverride ? 'hover' : 'normal'}`}
+          className={cn(
+            'inline-flex items-center justify-center gap-1.5',
+            widthMode === 'fixed' && 'truncate'
+          )}
+          style={{
+            animation:
+              effectiveStatus === 'error'
+                ? 'deweb-btn-fade-in 0.2s ease-out, deweb-btn-shake 0.36s ease-in-out'
+                : 'deweb-btn-fade-in 0.2s ease-out',
+          }}
+        >
+          {isBusy ? (
+            loadingIcon || <Icon name="loader2" size={finalIconSize} className="shrink-0 animate-spin" />
+          ) : (
+            renderIcon(resolvedIcon)
+          )}
+          {resolvedChildren !== children ? resolvedChildren : formattedChildren}
+          {!isBusy && renderIcon(iconRight)}
+        </span>
+        {effectiveStatus === 'success' && (
+          <span aria-hidden="true" className="deweb-anim-confetti pointer-events-none absolute inset-0 overflow-visible flex items-center justify-center">
+            <span className="confetti-particle c1"></span>
+            <span className="confetti-particle c2"></span>
+            <span className="confetti-particle c3"></span>
+            <span className="confetti-particle c4"></span>
+            <span className="confetti-particle c5"></span>
+            <span className="confetti-particle c6"></span>
+            {[
+              { tx: '-32px', ty: '-24px', bg: '#34d399' },
+              { tx: '32px', ty: '-24px', bg: '#60a5fa' },
+              { tx: '-42px', ty: '4px', bg: '#fbbf24' },
+              { tx: '42px', ty: '4px', bg: '#f472b6' },
+              { tx: '-16px', ty: '-32px', bg: '#a78bfa' },
+              { tx: '16px', ty: '-32px', bg: '#38bdf8' },
+              { tx: '-26px', ty: '20px', bg: '#4ade80' },
+              { tx: '26px', ty: '20px', bg: '#fb7185' },
+              { tx: '0px', ty: '-36px', bg: '#facc15' },
+              { tx: '-46px', ty: '-12px', bg: '#c084fc' },
+              { tx: '46px', ty: '-12px', bg: '#2dd4bf' },
+              { tx: '0px', ty: '24px', bg: '#f97316' },
+            ].map((p, idx) => (
+              <span
+                key={idx}
+                className="absolute left-1/2 top-1/2 h-2 w-2 rounded-full"
+                style={{
+                  backgroundColor: p.bg,
+                  ['--tx' as any]: p.tx,
+                  ['--ty' as any]: p.ty,
+                  animation: 'deweb-confetti-pop 0.75s ease-out forwards',
+                }}
+              />
+            ))}
+          </span>
         )}
-        {isLoading && loadingText !== undefined ? loadingText : formattedChildren}
-        {!isLoading && renderIcon(iconRight)}
         <span className="absolute inset-0 overflow-hidden rounded-[inherit] pointer-events-none">
           <RippleEffect ripples={ripples} />
         </span>
